@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Comic Factory runtime output
+projects/
+*.db
+*.sqlite
