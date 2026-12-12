@@ -1,8 +1,9 @@
 """Agent 9 — Image Generation Agent.
 
-An integration layer over the existing image module. It decides *what* to ask
-for, resolves the character reference anchor, and records enough metadata to
-skip work that has not changed. It never calls an image API directly.
+An integration layer over the bundled image-forge module. It decides *what*
+to ask for, resolves the character reference anchor, and records enough
+metadata to skip work that has not changed. It never calls an image API
+directly.
 """
 
 from __future__ import annotations

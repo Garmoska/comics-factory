@@ -1,13 +1,13 @@
-"""Adapter over the external image-forge module — the OpenAI Images integration.
+"""Adapter over the vendored image-forge library — the OpenAI Images integration.
 
 This module deliberately contains **no API call of its own**. It builds the
 objects image-forge's CLI builds (``Job``, ``Subject``, a validated appearance
 dict) and calls its public ``generate_one``, so the request shape, retries,
 post-processing and file writing stay in one place.
 
-image-forge's folder name contains a hyphen and is not an importable package,
-so its modules are imported by adding that folder to ``sys.path``. The folder
-ships no top-level module that clashes with this project's package.
+image-forge is vendored at ``comic_factory/imagegen/image_forge/`` and imported
+as a normal subpackage; there is no external folder, ``sys.path`` mutation or
+``IMAGE_FORGE_DIR`` setting.
 
 `PlaceholderBackend` is the offline stand-in used by demo mode and tests. It
 paints labelled abstract panels with Pillow; it never pretends to be artwork.
@@ -17,15 +17,16 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
-import importlib
 import io
-import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
-from ..config import IMAGE_SIZES, ConfigError, Settings
+from ..config import IMAGE_SIZES, Settings
+from .image_forge import config as forge_config
+from .image_forge import generate as forge_generate
+from .image_forge import prompts as forge_prompts
 
 Status = Literal["ok", "failed", "dry"]
 
@@ -61,45 +62,8 @@ class ImageBackend(Protocol):
     def generate(self, request: ImageRequest) -> ImageOutcome: ...
 
 
-def forge_available(root: Path) -> bool:
-    return (root / "generate.py").exists()
-
-
-class _ForgeModules:
-    """Load image-forge once per process and cache the module objects."""
-
-    root: Path | None = None
-    modules: dict[str, Any] = {}
-
-    @classmethod
-    def load(cls, root: Path) -> dict[str, Any]:
-        root = root.resolve()
-        if cls.root == root and cls.modules:
-            return cls.modules
-        if not forge_available(root):
-            raise ConfigError(
-                f"image-forge not found at {root}. Comic Factory reuses the "
-                f"existing OpenAI Images module; set IMAGE_FORGE_DIR or run in "
-                f"demo mode."
-            )
-        added = str(root) not in sys.path
-        if added:
-            sys.path.insert(0, str(root))
-        try:
-            modules = {
-                "generate": importlib.import_module("generate"),
-                "config": importlib.import_module("config"),
-                "prompts": importlib.import_module("prompts"),
-            }
-        finally:
-            if added and str(root) in sys.path:
-                sys.path.remove(str(root))
-        cls.root, cls.modules = root, modules
-        return modules
-
-
 class ImageForgeBackend:
-    """Live artwork through image-forge's ``generate_one``."""
+    """Live artwork through the vendored image-forge ``generate_one``."""
 
     def __init__(
         self,
@@ -110,7 +74,11 @@ class ImageForgeBackend:
         client: Any = None,
     ):
         self._settings = settings
-        self._modules = _ForgeModules.load(settings.image_forge_dir)
+        self._modules = {
+            "generate": forge_generate,
+            "config": forge_config,
+            "prompts": forge_prompts,
+        }
         self._retries = max(1, retries)
         self._backoff = backoff_seconds
         self._client = client

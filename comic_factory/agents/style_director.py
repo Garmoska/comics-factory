@@ -1,6 +1,6 @@
 """Agent 6 — Character and Style Director.
 
-Builds the Visual Bible, then asks the existing image integration for one
+Builds the Visual Bible, then asks the bundled image-forge integration for one
 canonical portrait per character. Those portraits become the reference anchor
 for every panel that character appears in.
 """

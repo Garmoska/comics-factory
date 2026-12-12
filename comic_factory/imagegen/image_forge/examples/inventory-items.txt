@@ -1,0 +1,11 @@
+# image-forge subject list
+#
+# One subject per line. Use `name | description` to keep the filename short
+# while giving the model a richer description. Blank lines and # comments are
+# ignored; a leading "- " bullet is allowed.
+
+ion-cell | a glowing blue cylindrical energy cell with copper end caps
+plasma-coil | a copper induction coil crackling with violet energy
+med-gel | a translucent green medical gel pack marked with a red cross
+nav-chip | a palm-sized black navigation chip with a faint amber circuit glow
+scrap-plate | a dented alloy hull plate with rivets and scorch marks

@@ -25,9 +25,6 @@ Mode = Literal["demo", "live"]
 Provider = Literal["deepseek", "openai", "lmstudio", "fake"]
 
 DEFAULT_PROJECTS_DIR = PROJECT_ROOT / "projects"
-# The external image-forge module used for live artwork. Its folder must
-# contain generate.py. Demo mode never needs it. Override with IMAGE_FORGE_DIR.
-DEFAULT_IMAGE_FORGE_DIR = PROJECT_ROOT.parent / "image-forge"
 
 # GPT Image models accept only these. The renderer crops to the panel afterwards.
 IMAGE_SIZES = {
@@ -58,7 +55,6 @@ class Settings:
     image_quality: str
     projects_dir: Path
     db_path: Path
-    image_forge_dir: Path
     max_revisions: int
     page_dpi: int
 
@@ -83,8 +79,6 @@ class Settings:
             problems.append("no text-LLM key (DEEPSEEK_API_KEY or OPENAI_API_KEY)")
         if not self.images_available:
             problems.append("no OPENAI_API_KEY for the image API")
-        if not self.image_forge_dir.exists():
-            problems.append(f"image-forge not found at {self.image_forge_dir}")
         if problems:
             raise ConfigError(
                 "live mode is not ready: " + "; ".join(problems) + ". "
@@ -100,7 +94,6 @@ class Settings:
             "image_model": self.image_model,
             "image_quality": self.image_quality,
             "projects_dir": str(self.projects_dir),
-            "image_forge_dir": str(self.image_forge_dir),
             "max_revisions": self.max_revisions,
         }
 
@@ -153,9 +146,6 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         _env(env, "COMIC_FACTORY_PROJECTS_DIR") or DEFAULT_PROJECTS_DIR
     ).expanduser()
     db_path = Path(_env(env, "COMIC_FACTORY_DB") or (projects_dir / "checkpoints.db"))
-    forge_dir = Path(
-        _env(env, "IMAGE_FORGE_DIR") or DEFAULT_IMAGE_FORGE_DIR
-    ).expanduser()
 
     # Default to the free offline demo. Spending money is opt-in: set
     # COMIC_FACTORY_MODE=live (or `auto`, which goes live only when both a
@@ -197,7 +187,6 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         image_quality=quality,
         projects_dir=projects_dir,
         db_path=db_path,
-        image_forge_dir=forge_dir,
         max_revisions=max_revisions,
         page_dpi=page_dpi,
     )

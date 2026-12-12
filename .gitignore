@@ -226,3 +226,6 @@ __marimo__/
 projects/
 *.db
 *.sqlite
+
+# Vendored image-forge batch CLI output
+comic_factory/imagegen/image_forge/output/

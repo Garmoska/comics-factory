@@ -13,8 +13,9 @@ from comic_factory.imagegen.forge import (
     ImageForgeBackend,
     ImageOutcome,
     ImageRequest,
-    forge_available,
+    build_image_backend,
 )
+from comic_factory.imagegen.image_forge import generate as vendored_generate
 
 from .factories import (
     make_bible,
@@ -153,6 +154,20 @@ def test_regenerating_one_panel_leaves_the_others_untouched(store):
     assert [result.status for result in results] == ["ok"]
 
 
+def test_live_mode_uses_the_bundled_image_forge_without_an_external_folder(tmp_path):
+    settings = load_settings(
+        env={
+            "COMIC_FACTORY_MODE": "live",
+            "OPENAI_API_KEY": "sk-test-not-used",
+            "COMIC_FACTORY_PROJECTS_DIR": str(tmp_path / "projects"),
+        }
+    )
+    settings.ensure_live()
+    backend = build_image_backend(settings)
+    assert isinstance(backend, ImageForgeBackend)
+    assert backend._modules["generate"] is vendored_generate
+
+
 def test_missing_model_error_lists_available_image_models(tmp_path):
     settings = load_settings(
         env={
@@ -191,8 +206,6 @@ def test_missing_model_error_lists_available_image_models(tmp_path):
 
 
 def test_manual_image_forge_adapter_builds_a_valid_job(tmp_path, monkeypatch):
-    from comic_factory.imagegen.forge import _ForgeModules
-
     settings_path = tmp_path / "projects"
     settings = load_settings(
         env={
@@ -201,7 +214,6 @@ def test_manual_image_forge_adapter_builds_a_valid_job(tmp_path, monkeypatch):
             "COMIC_FACTORY_PROJECTS_DIR": str(settings_path),
         }
     )
-    assert forge_available(settings.image_forge_dir)
     backend = ImageForgeBackend(settings)
     captured = {}
 
@@ -232,8 +244,9 @@ def test_manual_image_forge_adapter_builds_a_valid_job(tmp_path, monkeypatch):
     assert job.appearance["size"] == "1536x1024"
     assert job.appearance["model"] == settings.image_model
     assert job.appearance["format"] == "png"
-    # Cached module identity proves the adapter reuses image-forge, not a copy.
-    assert _ForgeModules.modules["generate"] is backend._modules["generate"]
+    # Module identity proves the adapter calls the vendored image-forge package
+    # rather than a separate external folder or a second implementation.
+    assert backend._modules["generate"] is vendored_generate
 
 
 def test_styles_do_not_invalidate_each_others_panel_cache(store):
