@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Comic Factory runtime output
+projects/
+*.db
+*.sqlite
+
+# Vendored image-forge batch CLI output
+comic_factory/imagegen/image_forge/output/
