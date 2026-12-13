@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="2260" viewBox="0 0 1400 2260" role="img" aria-labelledby="title desc">
+  <title id="title">How Comic Factory Agents Work</title>
+  <desc id="desc">An infographic explaining 12 agent roles, four user approval checkpoints, and the path from source story to comic PDF.</desc>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fbf3e5"/><stop offset="1" stop-color="#f1e2c7"/></linearGradient>
+    <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#e4cfaa"/><stop offset="1" stop-color="#d5bc8e"/></linearGradient>
+    <linearGradient id="green" x2="0" y2="1"><stop stop-color="#78956a"/><stop offset="1" stop-color="#55734f"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#624b34" flood-opacity=".16"/></filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#624b34" flood-opacity=".14"/></filter>
+    <style>
+      .ink{fill:#4a3527}.muted{fill:#775e48}.green-ink{fill:#526f4d}.heading{font:700 33px 'Trebuchet MS',Arial,sans-serif;letter-spacing:.3px}.body{font:400 23px 'Trebuchet MS',Arial,sans-serif}.small{font:400 19px 'Trebuchet MS',Arial,sans-serif}.tiny{font:400 16px 'Trebuchet MS',Arial,sans-serif}.label{font:700 16px 'Trebuchet MS',Arial,sans-serif;letter-spacing:1.6px}.agent{font:700 21px 'Trebuchet MS',Arial,sans-serif}.role{font:400 16px 'Trebuchet MS',Arial,sans-serif}.phase{font:700 15px 'Trebuchet MS',Arial,sans-serif;letter-spacing:1.4px}
+    </style>
+  </defs>
+  <rect width="1400" height="2260" fill="url(#paper)"/>
+  <!-- Quiet woodland framing -->
+  <path d="M0 0h1400v26H0zM0 2234h1400v26H0z" fill="#8b704e" opacity=".8"/>
+  <g fill="#78936c" opacity=".18">
+    <path d="M56 46c34 9 56 34 61 72-37-4-62-27-61-72zM1338 65c-33 10-53 37-54 74 35-6 57-31 54-74z"/>
+    <path d="M38 2190c35-8 59-31 66-69-37 3-64 25-66 69zM1362 2192c-35-9-56-33-61-71 37 4 62 28 61 71z"/>
+  </g>
+  <text x="700" y="102" text-anchor="middle" class="label green-ink">COMIC FACTORY · 12 AGENT ROLES</text>
+  <text x="700" y="166" text-anchor="middle" class="ink" style="font:700 54px 'Trebuchet MS',Arial,sans-serif">How the Agents Work</text>
+  <text x="700" y="210" text-anchor="middle" class="body muted">From source story to finished comic</text>
+  <g filter="url(#soft)">
+    <rect x="160" y="244" width="1080" height="120" rx="34" fill="url(#green)"/>
+    <text x="700" y="286" text-anchor="middle" fill="#fff9e9" class="label">AGENTS PREPARE THE WORK · YOU DECIDE WHEN TO MOVE FORWARD</text>
+    <text x="700" y="330" text-anchor="middle" fill="#fff9e9" class="small">4 approval checkpoints · feedback sends work back to the right stage</text>
+  </g>
+  <!-- winding guide path behind the stages -->
+  <path d="M82 431 C42 535 128 600 82 708 C40 811 127 882 82 993 C40 1099 128 1173 82 1282 C42 1387 128 1465 82 1573 C42 1680 129 1762 82 1871 C45 1972 106 2077 82 2163" fill="none" stroke="#c5a774" stroke-width="18" stroke-linecap="round" opacity=".45"/>
+  <path d="M82 431 C42 535 128 600 82 708 C40 811 127 882 82 993 C40 1099 128 1173 82 1282 C42 1387 128 1465 82 1573 C42 1680 129 1762 82 1871 C45 1972 106 2077 82 2163" fill="none" stroke="#f8edda" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 18"/>
+  <!-- phase 1 -->
+  <g filter="url(#shadow)"><rect x="146" y="402" width="1110" height="282" rx="40" fill="#fffaf0" stroke="#d7c39f" stroke-width="3"/></g>
+  <circle cx="82" cy="445" r="34" fill="#5a7f58" stroke="#fbf3e5" stroke-width="8"/><text x="82" y="454" text-anchor="middle" fill="#fff9e9" class="heading">1</text>
+  <text x="196" y="448" class="phase green-ink">ANALYSIS &amp; CREATIVE DIRECTION</text>
+  <text x="196" y="494" class="heading ink">Understand the story and your intent</text>
+  <g>
+    <rect x="196" y="520" width="300" height="66" rx="20" fill="#f2e5ce"/><text x="216" y="549" class="agent ink">Story Analyst</text><text x="216" y="572" class="role muted">identifies characters and key events</text>
+    <rect x="512" y="520" width="326" height="66" rx="20" fill="#f2e5ce"/><text x="532" y="549" class="agent ink">Reference Analyst</text><text x="532" y="572" class="role muted">interprets style and visual references</text>
+    <rect x="854" y="520" width="340" height="66" rx="20" fill="#f2e5ce"/><text x="874" y="549" class="agent ink">Creative Director</text><text x="874" y="572" class="role muted">shapes the creative brief</text>
+  </g>
+  <text x="196" y="636" class="small muted">Output: a shared story plan, tone, and visual direction.</text>
+  <!-- checkpoint 1 -->
+  <g filter="url(#soft)"><rect x="240" y="700" width="930" height="82" rx="28" fill="#e5d3b1" stroke="#b79b6c" stroke-width="2"/></g>
+  <circle cx="310" cy="741" r="21" fill="#5a7f58"/><path d="m300 741 7 7 14-16" fill="none" stroke="#fff8ea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="350" y="734" class="agent ink">CHECKPOINT 1 · Direction</text><text x="350" y="760" class="small muted">Approve the brief or request a revision.</text>
+  <text x="1144" y="750" class="tiny green-ink" text-anchor="end">YOUR DECISION</text>
+  <!-- phase 2 -->
+  <g filter="url(#shadow)"><rect x="146" y="812" width="1110" height="356" rx="40" fill="#fffaf0" stroke="#d7c39f" stroke-width="3"/></g>
+  <circle cx="82" cy="855" r="34" fill="#5a7f58" stroke="#fbf3e5" stroke-width="8"/><text x="82" y="864" text-anchor="middle" fill="#fff9e9" class="heading">2</text>
+  <text x="196" y="858" class="phase green-ink">SCRIPT &amp; STORYBOARD</text>
+  <text x="196" y="904" class="heading ink">Turn the story into a page plan</text>
+  <g>
+    <rect x="196" y="930" width="300" height="66" rx="20" fill="#f2e5ce"/><text x="216" y="959" class="agent ink">Storyboard Planner</text><text x="216" y="982" class="role muted">breaks the story into scenes and panels</text>
+    <rect x="512" y="930" width="300" height="66" rx="20" fill="#f2e5ce"/><text x="532" y="959" class="agent ink">Comic Script Writer</text><text x="532" y="982" class="role muted">writes dialogue and captions</text>
+    <rect x="828" y="930" width="366" height="66" rx="20" fill="#f2e5ce"/><text x="848" y="959" class="agent ink">Character &amp; Style Director</text><text x="848" y="982" class="role muted">creates the visual bible</text>
+    <rect x="196" y="1010" width="300" height="66" rx="20" fill="#f2e5ce"/><text x="216" y="1039" class="agent ink">Page Layout Designer</text><text x="216" y="1062" class="role muted">arranges panels on pages</text>
+    <rect x="512" y="1010" width="300" height="66" rx="20" fill="#f2e5ce"/><text x="532" y="1039" class="agent ink">Visual Director</text><text x="532" y="1062" class="role muted">briefs each panel</text>
+    <rect x="828" y="1010" width="366" height="66" rx="20" fill="#e1e8d6"/><text x="848" y="1039" class="agent ink">Storyboard Sketch · deterministic</text><text x="848" y="1062" class="role muted">builds a rough preview</text>
+  </g>
+  <text x="196" y="1128" class="small muted">The same script and layout are shared across all selected styles.</text>
+  <!-- checkpoint 2 -->
+  <g filter="url(#soft)"><rect x="240" y="1184" width="930" height="82" rx="28" fill="#e5d3b1" stroke="#b79b6c" stroke-width="2"/></g>
+  <circle cx="310" cy="1225" r="21" fill="#5a7f58"/><path d="m300 1225 7 7 14-16" fill="none" stroke="#fff8ea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="350" y="1218" class="agent ink">CHECKPOINT 2 · Storyboard</text><text x="350" y="1244" class="small muted">Approve the scenes and layout or send them back for revision.</text><text x="1144" y="1234" class="tiny green-ink" text-anchor="end">YOUR DECISION</text>
+  <!-- phase 3 -->
+  <g filter="url(#shadow)"><rect x="146" y="1296" width="1110" height="244" rx="40" fill="#fffaf0" stroke="#d7c39f" stroke-width="3"/></g>
+  <circle cx="82" cy="1339" r="34" fill="#5a7f58" stroke="#fbf3e5" stroke-width="8"/><text x="82" y="1348" text-anchor="middle" fill="#fff9e9" class="heading">3</text>
+  <text x="196" y="1342" class="phase green-ink">CHARACTERS &amp; BACKGROUNDS</text>
+  <text x="196" y="1388" class="heading ink">Prepare visual references for the artwork</text>
+  <rect x="196" y="1415" width="468" height="69" rx="22" fill="#f2e5ce"/><text x="218" y="1445" class="agent ink">Character &amp; Style Director</text><text x="218" y="1470" class="role muted">defines the look for each style</text>
+  <path d="M692 1450h74" stroke="#78936c" stroke-width="5" stroke-linecap="round"/><path d="m753 1438 16 12-16 12" fill="none" stroke="#78936c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g><rect x="790" y="1415" width="185" height="69" rx="20" fill="#e1e8d6"/><text x="882" y="1444" text-anchor="middle" class="small ink">Characters</text><text x="882" y="1468" text-anchor="middle" class="tiny muted">reference sheets</text><rect x="990" y="1415" width="204" height="69" rx="20" fill="#e1e8d6"/><text x="1092" y="1444" text-anchor="middle" class="small ink">Backgrounds</text><text x="1092" y="1468" text-anchor="middle" class="tiny muted">locations</text></g>
+  <text x="196" y="1512" class="small muted">Each visual style gets its own set of references.</text>
+  <!-- checkpoint 3 -->
+  <g filter="url(#soft)"><rect x="240" y="1556" width="930" height="82" rx="28" fill="#e5d3b1" stroke="#b79b6c" stroke-width="2"/></g>
+  <circle cx="310" cy="1597" r="21" fill="#5a7f58"/><path d="m300 1597 7 7 14-16" fill="none" stroke="#fff8ea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="350" y="1590" class="agent ink">CHECKPOINT 3 · Visual references</text><text x="350" y="1616" class="small muted">Approve characters and backgrounds before panels are drawn.</text><text x="1144" y="1606" class="tiny green-ink" text-anchor="end">YOUR DECISION</text>
+  <!-- phase 4 -->
+  <g filter="url(#shadow)"><rect x="146" y="1668" width="1110" height="300" rx="40" fill="#fffaf0" stroke="#d7c39f" stroke-width="3"/></g>
+  <circle cx="82" cy="1711" r="34" fill="#5a7f58" stroke="#fbf3e5" stroke-width="8"/><text x="82" y="1720" text-anchor="middle" fill="#fff9e9" class="heading">4</text>
+  <text x="196" y="1714" class="phase green-ink">ARTWORK, ASSEMBLY &amp; REVIEW</text>
+  <text x="196" y="1760" class="heading ink">Create pages and review the result</text>
+  <g>
+    <rect x="196" y="1790" width="300" height="74" rx="22" fill="#f2e5ce"/><text x="218" y="1821" class="agent ink">Image Generation Agent</text><text x="218" y="1847" class="role muted">draws panels from visual briefs</text>
+    <rect x="512" y="1790" width="300" height="74" rx="22" fill="#f2e5ce"/><text x="534" y="1821" class="agent ink">Lettering &amp; Composition</text><text x="534" y="1847" class="role muted">places text and assembles pages</text>
+    <rect x="828" y="1790" width="366" height="74" rx="22" fill="#e1e8d6"/><text x="850" y="1821" class="agent ink">Comic QA Editor</text><text x="850" y="1847" class="role muted">checks for issues before export</text>
+  </g>
+  <text x="196" y="1920" class="small muted">After your review, the editor runs the final quality check.</text>
+  <!-- checkpoint 4 -->
+  <g filter="url(#soft)"><rect x="240" y="1984" width="930" height="82" rx="28" fill="#e5d3b1" stroke="#b79b6c" stroke-width="2"/></g>
+  <circle cx="310" cy="2025" r="21" fill="#5a7f58"/><path d="m300 2025 7 7 14-16" fill="none" stroke="#fff8ea" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="350" y="2018" class="agent ink">CHECKPOINT 4 · Finished pages</text><text x="350" y="2044" class="small muted">Approve the artwork or request redraws for selected panels.</text><text x="1144" y="2034" class="tiny green-ink" text-anchor="end">YOUR DECISION</text>
+  <!-- footer summary -->
+  <g filter="url(#soft)"><rect x="146" y="2090" width="1110" height="105" rx="30" fill="#55734f"/></g>
+  <text x="700" y="2131" text-anchor="middle" fill="#fff9e9" class="agent">LangGraph routes the workflow · agents pass structured data</text>
+  <text x="700" y="2166" text-anchor="middle" fill="#fff9e9" class="small">Final: a finished comic and a separate PDF for each selected style</text>
+</svg>
+
