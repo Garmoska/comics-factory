@@ -15,6 +15,7 @@ import io
 import tempfile
 from contextlib import contextmanager
 from dataclasses import replace
+from html import escape
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -49,38 +50,21 @@ from comic_factory.styles import (
     style_name,
     unique_keys,
 )
-
-STAGE_LABEL = {
-    "created": "Created",
-    "input_analysis": "Analysing inputs",
-    "creative_approval": "Checkpoint 1 — Creative approval",
-    "story_production": "Producing storyboard and layout",
-    "storyboard_approval": "Checkpoint 2 — Storyboard & layout approval",
-    "asset_production": "Generating characters & backgrounds",
-    "asset_approval": "Checkpoint 3 — Characters & backgrounds approval",
-    "image_production": "Generating artwork",
-    "artwork_approval": "Checkpoint 4 — Artwork approval",
-    "assembly": "Assembling pages",
-    "complete": "Complete",
-    "failed": "Failed",
-    "blocked": "Blocked",
-}
-
-PROGRESS = {
-    "created": 0.02,
-    "input_analysis": 0.1,
-    "creative_approval": 0.18,
-    "story_production": 0.32,
-    "storyboard_approval": 0.42,
-    "asset_production": 0.55,
-    "asset_approval": 0.62,
-    "image_production": 0.75,
-    "artwork_approval": 0.85,
-    "assembly": 0.94,
-    "complete": 1.0,
-    "failed": 0.0,
-    "blocked": 0.0,
-}
+from ui.components import (
+    STAGE_LABEL,
+    brand_html,
+    demo_ribbon,
+    empty_state_html,
+    mode_pill,
+    page_heading,
+    palette_chips,
+    project_card_html,
+    section_head,
+    stepper_html,
+    style_card_toggle_script,
+    title_row_html,
+)
+from ui.theme import inject_theme
 
 LANGUAGES = {
     "en": "English",
@@ -98,6 +82,46 @@ BUNDLED_STORY_DIR = PROJECT_ROOT / "data" / "demo"
 BUNDLED_STYLE_DIR = PROJECT_ROOT / "data" / "styles"
 DEFAULT_STYLE_PATH = BUNDLED_STYLE_DIR / "classic-fantasy-dnd.md"
 STYLE_SUFFIXES = {".md", ".markdown", ".txt"}
+
+STORY_UPLOAD_TYPES = ["txt", "md", "docx", "pdf"]
+STYLE_UPLOAD_TYPES = ["md", "txt", "docx", "pdf"]
+
+SCROLL_TOP_FLAG = "cf-scroll-to-top"
+
+
+def scroll_to_top() -> None:
+    """Start the next render at the top of the page, once.
+
+    Streamlit keeps the scroll position across reruns, so approving a gate at
+    the bottom of a long page would leave the next step (and its progress)
+    off-screen. A button only set a one-shot flag; this consumes it so an
+    unrelated rerun later does not yank the page up again.
+    """
+    if not st.session_state.pop(SCROLL_TOP_FLAG, False):
+        return
+    st.html(
+        """
+        <script>
+        (function () {
+          function toTop() {
+            document
+              .querySelectorAll(
+                '[data-testid="stAppViewContainer"], [data-testid="stMain"], .main'
+              )
+              .forEach(function (el) {
+                if (el && el.scrollTo) el.scrollTo(0, 0);
+              });
+            var scroller = document.scrollingElement || document.documentElement;
+            if (scroller) scroller.scrollTop = 0;
+            window.scrollTo(0, 0);
+          }
+          toTop();
+          setTimeout(toTop, 150);
+        })();
+        </script>
+        """,
+        unsafe_allow_javascript=True,
+    )
 
 
 # ---------------------------------------------------------------- services
@@ -235,6 +259,9 @@ def run_pending_action(services: Services) -> None:
         if st.button("Back to project", type="primary"):
             st.rerun()
         return
+    # The work page is short; the step it produced is long, so make sure the
+    # next render starts at the stepper and progress, not at the old offset.
+    st.session_state[SCROLL_TOP_FLAG] = True
     st.rerun()
 
 
@@ -314,73 +341,130 @@ def with_mockups(services: Services, project_id: str, payload: dict) -> dict:
     return enriched
 
 
-def palette_chips(colours: list[str]) -> str:
-    chips = "".join(
-        f"<span style='display:inline-block;width:20px;height:20px;background:{colour};"
-        f"border:1px solid #888;border-radius:3px;margin-right:4px'></span>"
-        for colour in colours[:12]
-    )
-    return chips
-
-
 def stage_header(project: Any, values: dict) -> None:
     stage = values.get("stage") or project.stage
-    st.progress(
-        PROGRESS.get(stage, 0.0),
-        text=f"{STAGE_LABEL.get(stage, stage)}  ·  {project.id}  ·  {project.title}",
-    )
+    if st.button("← All projects", key="cf_back_projects"):
+        _show_projects()
+    st.html(title_row_html(project.title, stage))
+    st.html(stepper_html(stage))
     if values.get("error"):
         st.error(values["error"])
 
 
 def demo_banner(settings: Settings) -> None:
     if settings.is_demo:
-        st.warning(
-            "**Offline demo.** Agent answers are scripted and artwork is a "
-            "placeholder; nothing is sent to a paid API. Set a key in `.env` "
-            "and `COMIC_FACTORY_MODE=live` for real generation.",
-            icon="🧪",
+        st.html(demo_ribbon())
+
+
+# ---------------------------------------------------------------- top bar
+def _show_projects() -> None:
+    st.session_state.project_id = None
+    st.session_state["show-new-project"] = False
+    st.session_state["cf_expand_projects"] = True
+    st.rerun()
+
+
+def _show_new_project() -> None:
+    st.session_state.project_id = None
+    st.session_state["show-new-project"] = True
+    st.rerun()
+
+
+def topnav(services: Services) -> None:
+    with st.container(key="cf_topbar"):
+        brand, new, mode = st.columns(
+            [3.0, 1.4, 0.9],
+            gap="small",
+            vertical_alignment="center",
         )
-
-
-# ------------------------------------------------------------------ sidebar
-def sidebar(services: Services) -> str | None:
-    settings = services.settings
-    with st.sidebar:
-        st.header("Comic Factory")
-        st.caption(f"Mode: **{settings.mode}** · LLM: `{settings.provider}`")
-        if settings.llm_available:
-            st.caption(f"Text model: `{settings.llm_model}`")
-        else:
-            st.caption("Text model: scripted demo responder")
-        st.caption(f"Images: `{services.image_backend.name}`")
-        st.divider()
-
-        projects = services.store.list_projects()
-        if st.button("+ New project", width="stretch"):
-            st.session_state.project_id = None
-            st.rerun()
-
-        current = st.session_state.get("project_id")
-        if not projects:
-            st.caption("No projects yet.")
-        for project in projects:
-            marker = "▶ " if project.id == current else ""
-            label = (
-                f"{marker}{project.id} · {project.title}\n"
-                f"{STAGE_LABEL.get(project.stage, project.stage)}"
+        with brand:
+            st.html(brand_html())
+        with new:
+            if st.button(
+                "+ New project",
+                type="primary",
+                key="cf_top_new",
+                width="stretch",
+            ):
+                _show_new_project()
+        with mode:
+            st.html(
+                '<div class="cf-mode-wrap">'
+                f"{mode_pill(services.settings.mode)}</div>"
             )
-            if st.button(label, key=f"open-{project.id}", width="stretch"):
-                st.session_state.project_id = project.id
-                st.rerun()
 
-        st.divider()
-        st.caption(f"Projects folder: `{settings.projects_dir}`")
+
+def projects_view(services: Services) -> None:
+    settings = services.settings
+    projects = services.store.list_projects()
+    expand_projects = bool(st.session_state.pop("cf_expand_projects", False))
+
+    st.html(
+        page_heading(
+            "Library",
+            "Comic library",
+            "Open an existing comic below, or use “+ New project” above to "
+            "start a new one. Every project keeps its own checkpoints, "
+            "revisions and exported PDFs.",
+        )
+    )
+
+    if not projects:
+        st.html(
+            empty_state_html(
+                "No projects yet",
+                "Use “+ New project” above to turn a story and a style guide "
+                "into a comic.",
+            )
+        )
+    else:
+        with st.expander(
+            f"Projects ({len(projects)})", expanded=expand_projects
+        ):
+            with st.container(key="cf_projects_grid"):
+                for start in range(0, len(projects), 3):
+                    row = projects[start : start + 3]
+                    columns = st.columns(len(row), gap="medium")
+                    for column, project in zip(columns, row):
+                        meta = [
+                            f"{project.configuration.target_pages} pages",
+                            f"{len(project.source.effective_styles())} styles",
+                            project.updated_at.strftime("%d %b %Y"),
+                        ]
+                        with column:
+                            with st.container(
+                                key=f"cf_project_card_{project.id}"
+                            ):
+                                st.html(
+                                    project_card_html(
+                                        project.id,
+                                        project.title,
+                                        project.stage,
+                                        meta,
+                                    )
+                                )
+                                if st.button(
+                                    "Open project",
+                                    key=f"open-{project.id}",
+                                    width="stretch",
+                                ):
+                                    st.session_state.project_id = project.id
+                                    st.session_state["show-new-project"] = False
+                                    st.rerun()
+
+    with st.expander("Workspace"):
+        llm = (
+            settings.llm_model
+            if settings.llm_available
+            else "scripted demo responder"
+        )
+        st.caption(f"Mode: `{settings.mode}` · Text: `{llm}`")
+        st.caption(f"Images: `{services.image_backend.name}`")
+        st.caption(f"Projects: `{settings.projects_dir}`")
         st.caption(f"Checkpoints: `{settings.db_path.name}`")
         st.caption(
             f"Change-request limit per checkpoint: {settings.max_revisions}"
         )
-    return st.session_state.get("project_id")
 
 
 # ------------------------------------------------------------- new project
@@ -418,16 +502,31 @@ def save_upload(upload: Any, directory: Path) -> Path:
     return path
 
 
+def _reset_new_project_form() -> None:
+    """Called before the rerun, while widget keys may still be removed."""
+    for key in list(st.session_state):
+        if key.startswith("cf_new_"):
+            del st.session_state[key]
+
+
 def new_project(services: Services) -> None:
-    st.subheader("New comic")
     create_error = st.session_state.pop("create-error", None)
     if create_error:
         st.error(create_error)
-    st.caption(
-        "Pick a bundled story and one or more visual styles, or upload your own. "
-        "The story, storyboard, script and layout are shared; every selected "
-        "style becomes its own illustrated comic and PDF."
+
+    if st.button("← All projects", key="cf_new_back"):
+        _show_projects()
+
+    st.html(
+        page_heading(
+            "Workshop",
+            "Create a new comic project",
+            "Pick a story, choose the visual styles and set the production "
+            "options. Four approval checkpoints follow before any artwork is "
+            "rendered.",
+        )
     )
+    st.html(stepper_html("created"))
 
     story_files = bundled_documents(BUNDLED_STORY_DIR, SUPPORTED_SUFFIXES)
     story_index = (
@@ -438,68 +537,183 @@ def new_project(services: Services) -> None:
     )
     creating = bool(st.session_state.get("creating-project"))
 
-    with st.form("new_project"):
-        title = st.text_input("Title (optional)", placeholder="Little Red Riding Hood")
-        story_choice = st.selectbox(
-            "Original story",
-            story_files,
-            index=story_index if story_files else None,
-            format_func=document_label,
-        )
-        story_upload = st.file_uploader(
-            "…or upload a different story (TXT, Markdown, DOCX or PDF)",
-            type=["txt", "md", "docx", "pdf"],
-        )
-        brief = st.text_area(
-            "Creative brief (optional)",
-            height=100,
-            placeholder="Keep the original ending. Suitable for children aged 8–12.",
-        )
-        style_choices = st.multiselect(
-            "Visual styles (one comic per selected style)",
-            style_files,
-            default=style_files,
-            format_func=document_label,
-            help=(
-                "The checklist reads every guide in data/styles. All are "
-                "selected by default. The same approved story is illustrated "
-                "once per style."
-            ),
-        )
-        style_upload = st.file_uploader(
-            "…or upload an extra style guide (.md, .txt, .docx or .pdf)",
-            type=["md", "txt", "docx", "pdf"],
-        )
-        st.caption(
-            "Bundled styles: `data/styles/classic-fantasy-dnd.md` and "
-            "`data/styles/blade-runner.md`. Upload or pass any other written "
-            "art-direction guide."
-        )
+    with st.container(key="cf_new_grid"):
+        left, right = st.columns(2, gap="large")
 
-        with st.expander("Comic configuration", expanded=False):
-            language = st.selectbox(
-                "Output language",
-                list(LANGUAGES),
-                format_func=lambda code: LANGUAGES[code],
-                index=0,
+        with left:
+            with st.container(key="cf_sec_source"):
+                st.html(
+                    section_head(
+                        1, "Story source", "Choose where your story comes from."
+                    )
+                )
+                title = st.text_input(
+                    "Title (optional)",
+                    placeholder="Little Red Riding Hood",
+                    key="cf_new_title",
+                )
+                source = st.radio(
+                    "Story source",
+                    ["Classic story", "Upload a file"],
+                    horizontal=True,
+                    key="cf_new_source",
+                    label_visibility="collapsed",
+                )
+                if source == "Classic story":
+                    if story_files:
+                        story_choice = st.selectbox(
+                            "Original story",
+                            story_files,
+                            index=story_index,
+                            format_func=style_name,
+                            key="cf_new_story",
+                        )
+                    else:
+                        story_choice = None
+                        st.caption(
+                            "No bundled stories found. Upload one instead."
+                        )
+                    story_upload = None
+                else:
+                    story_choice = None
+                    story_upload = st.file_uploader(
+                        "Upload a story (TXT, Markdown, DOCX or PDF)",
+                        type=STORY_UPLOAD_TYPES,
+                        key="cf_new_story_upload",
+                    )
+
+        with right:
+            with st.container(key="cf_sec_style"):
+                st.html(
+                    section_head(
+                        2,
+                        "Comic style",
+                        "One comic per selected guide. The story, storyboard "
+                        "and layout are shared; each style gets its own "
+                        "artwork and PDF.",
+                    )
+                )
+                selected_styles: list[Path] = []
+                if style_files:
+                    for index, path in enumerate(style_files):
+                        with st.container(key=f"cf_style_{index}"):
+                            picked = st.checkbox(
+                                style_name(path),
+                                value=True,
+                                key=f"cf_new_style_{index}",
+                            )
+                            st.html(
+                                '<div class="cf-style-source">'
+                                f"{escape(document_label(path))}</div>"
+                                + style_card_toggle_script(),
+                                unsafe_allow_javascript=True,
+                            )
+                            if picked:
+                                selected_styles.append(path)
+                else:
+                    st.caption("No style guides found in `data/styles`.")
+                style_upload = st.file_uploader(
+                    "…or upload an extra style guide (.md, .txt, .docx or .pdf)",
+                    type=STYLE_UPLOAD_TYPES,
+                    key="cf_new_style_upload",
+                )
+
+    with st.expander("Creative brief & production settings"):
+        with st.container(key="cf_more_grid"):
+            brief_col, config_col = st.columns(2, gap="large")
+
+            with brief_col:
+                with st.container(key="cf_sec_brief"):
+                    st.html(
+                        section_head(
+                            3,
+                            "Creative brief",
+                            "Tone, audience and the feeling of your story.",
+                        )
+                    )
+                    brief = st.text_area(
+                        "Creative brief (optional)",
+                        height=120,
+                        placeholder=(
+                            "A warm storybook comic for ages 6–10. Keep the "
+                            "plot, clear pacing and a gentle, adventurous tone."
+                        ),
+                        key="cf_new_brief",
+                        label_visibility="collapsed",
+                    )
+
+            with config_col:
+                with st.container(key="cf_sec_config"):
+                    st.html(
+                        section_head(
+                            4,
+                            "Production configuration",
+                            "Output language, length and page settings.",
+                        )
+                    )
+                    config_row = st.columns(2)
+                    with config_row[0]:
+                        language = st.selectbox(
+                            "Language",
+                            list(LANGUAGES),
+                            format_func=lambda code: LANGUAGES[code],
+                            index=0,
+                            key="cf_new_language",
+                        )
+                    with config_row[1]:
+                        orientation = st.radio(
+                            "Orientation",
+                            ["portrait", "landscape"],
+                            horizontal=True,
+                            key="cf_new_orientation",
+                        )
+                    config_row_2 = st.columns(2)
+                    with config_row_2[0]:
+                        pages = st.slider(
+                            "Pages", 1, 20, 6, key="cf_new_pages"
+                        )
+                    with config_row_2[1]:
+                        audience = st.text_input(
+                            "Audience",
+                            value="general readers",
+                            key="cf_new_audience",
+                        )
+                    detail_row = st.columns(2)
+                    with detail_row[0]:
+                        panel_density = st.select_slider(
+                            "Panel density",
+                            ["sparse", "balanced", "dense"],
+                            value="balanced",
+                            key="cf_new_panel_density",
+                        )
+                    with detail_row[1]:
+                        dialogue_density = st.select_slider(
+                            "Dialogue density",
+                            ["low", "medium", "high"],
+                            value="medium",
+                            key="cf_new_dialogue_density",
+                        )
+
+    with st.container(key="cf_new_actions"):
+        actions = st.columns([2.2, 1, 1.2])
+        with actions[1]:
+            st.button(
+                "Reset choices",
+                key="cf_new_reset",
+                width="stretch",
+                on_click=_reset_new_project_form,
+                disabled=creating,
             )
-            orientation = st.radio(
-                "Page orientation", ["portrait", "landscape"], horizontal=True
-            )
-            pages = st.slider("Approximate length (pages)", 1, 20, 6)
-            audience = st.text_input("Audience", value="general readers")
-            panel_density = st.select_slider(
-                "Panel density", ["sparse", "balanced", "dense"], value="balanced"
-            )
-            dialogue_density = st.select_slider(
-                "Dialogue density", ["low", "medium", "high"], value="medium"
+        with actions[2]:
+            create_clicked = st.button(
+                "Create and analyse",
+                type="primary",
+                key="cf_new_create",
+                width="stretch",
+                disabled=creating,
             )
 
-        submitted = st.form_submit_button(
-            "Create and analyse", type="primary", disabled=creating
-        )
-
-    if submitted and not creating:
+    if create_clicked and not creating:
         # Rerun once with the button disabled, then do the slow work on that
         # run so the form cannot be submitted a second time.
         st.session_state["creating-project"] = True
@@ -523,7 +737,7 @@ def new_project(services: Services) -> None:
             derived_title = title.strip() or file_title
 
             style_sources: list[StyleSource] = []
-            for path in style_choices:
+            for path in selected_styles:
                 description, _ = read_document(path)
                 style_sources.append(
                     StyleSource(
@@ -577,6 +791,7 @@ def new_project(services: Services) -> None:
                     source.model_dump(mode="json") for source in style_sources
                 ],
             )
+            st.session_state[SCROLL_TOP_FLAG] = True
             st.session_state["pending-action"] = {
                 "kind": "start",
                 "project_id": project.id,
@@ -591,6 +806,7 @@ def new_project(services: Services) -> None:
         st.session_state["create-error"] = error
     elif project is not None:
         st.session_state.project_id = project.id
+        st.session_state["show-new-project"] = False
     st.rerun()
 
 
@@ -604,13 +820,18 @@ def approval_buttons(
         height=90,
     )
     left, right = st.columns(2)
-    if left.button(approve_label, type="primary", key=f"{key}-approve", width="stretch"):
-        return {"action": "approve", "feedback": feedback.strip()}
-    if right.button(revise_label, key=f"{key}-revise", width="stretch"):
+    if left.button(revise_label, key=f"{key}-revise", width="stretch"):
         if not feedback.strip():
             st.warning("Describe the change you want before requesting a revision.")
             return None
         return {"action": "revise", "feedback": feedback.strip()}
+    if right.button(
+        approve_label,
+        type="primary",
+        key=f"{key}-approve",
+        width="stretch",
+    ):
+        return {"action": "approve", "feedback": feedback.strip()}
     return None
 
 
@@ -1326,17 +1547,23 @@ def blocked_view(services: Services, project: Any, values: dict) -> None:
 
 # --------------------------------------------------------------------- main
 def main() -> None:
-    st.set_page_config(page_title="Comic Factory", page_icon="🗞️", layout="wide")
+    st.set_page_config(page_title="Comic Factory", page_icon="📖", layout="wide")
+    inject_theme()
+    scroll_to_top()
     settings = _settings()
     services = services_or_stop()
     if st.session_state.get("pending-action") is not None:
         run_pending_action(services)
         return
+    topnav(services)
     demo_banner(settings)
 
-    project_id = sidebar(services)
+    project_id = st.session_state.get("project_id")
     if not project_id:
-        new_project(services)
+        if st.session_state.get("show-new-project"):
+            new_project(services)
+        else:
+            projects_view(services)
         return
 
     store: ProjectStore = services.store
@@ -1352,6 +1579,7 @@ def main() -> None:
     if not values and project.stage == "created":
         st.info("This project has not started yet.")
         if st.button("Start production", type="primary"):
+            st.session_state[SCROLL_TOP_FLAG] = True
             styles = project.source.effective_styles()
             state = initial_state(
                 project_id=project.id,
@@ -1390,6 +1618,7 @@ def main() -> None:
             "between nodes."
         )
         if st.button("Continue from the last checkpoint", type="primary"):
+            st.session_state[SCROLL_TOP_FLAG] = True
             st.session_state["pending-action"] = {
                 "kind": "resume",
                 "project_id": project_id,
@@ -1424,6 +1653,7 @@ def main() -> None:
         return
 
     if decision is not None:
+        st.session_state[SCROLL_TOP_FLAG] = True
         st.session_state["pending-action"] = {
             "kind": "resume",
             "project_id": project_id,
