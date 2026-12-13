@@ -154,6 +154,8 @@ Requirements:
 - Panel descriptions are visual and specific enough to draw: who, where, doing
   what, from what distance. No dialogue here.
 - Use only character and location ids that appear in the input.
+- `source_quote` is a short verbatim fragment of the source or empty. Copy the
+  words without adding quotation marks around them.
 """
 
 

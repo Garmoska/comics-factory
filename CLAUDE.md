@@ -122,6 +122,7 @@ START → input_analysis → creative_gate → story_production → storyboard_g
 | `comic_factory/imagegen/forge.py` | Adapter over the vendored `image_forge` package's `generate_one`; also `PlaceholderBackend` for demo/tests. |
 | `comic_factory/imagegen/image_forge/` | Vendored image-forge library (config, generate, prompts, postprocess, settings.yaml/examples). Only imports were made package-relative. |
 | `comic_factory/demo.py` | `DemoResponder`/`demo_llm()` and placeholder art. Exercises the real graph and contracts without network. |
+| `ui/` | Presentation-only: `theme.py` injects the parchment/wood CSS and serves `static/` assets (bundled EB Garamond, desk-by-the-window backdrop, ink logo); `components.py` builds the top bar, collapsed project library, stepper, status badges and section headings as escaped HTML for `st.html`. The app has no sidebar; the top bar holds the brand, a large New project button and the mode pill, and projects open from a collapsed expander on the library screen. Never imports the graph or the store. |
 
 ### Style variants (central design constraint)
 
@@ -175,6 +176,10 @@ START → input_analysis → creative_gate → story_production → storyboard_g
 7. **Image generation is vendored:** import `comic_factory.imagegen.image_forge`
    directly. Do not reintroduce `IMAGE_FORGE_DIR`, `sys.path` mutation or an
    external-folder check; live mode depends only on the OpenAI key.
+8. **Streamlit strips inline SVG from `st.html`.** Serve icons from `static/`
+   (the book mark is `static/logo-ink.svg`). Keep all custom CSS in
+   `ui/theme.py` and hook elements through the `st-key-*` classes or
+   `data-testid` attributes—never rely on generated emotion class names.
 
 ## Tests
 
@@ -189,5 +194,6 @@ to add contract-level checks before touching prompts.
 `tests/test_workflow.py` covers gates and regeneration scope;
 `test_layout.py` layout validation; `test_storage.py` versioning/deps;
 `test_rendering.py` panels, bubbles and PDF; `test_images.py` the adapter and
-caching; `test_editing.py` dialogue edits. `README.md` has the full
+caching; `test_editing.py` dialogue edits; `test_llm_structured.py` lenient
+JSON extraction and the schema-repair loop. `README.md` has the full
 spec-area → test-file table.

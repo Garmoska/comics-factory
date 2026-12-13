@@ -86,6 +86,70 @@ def test_storyboard_planner_returns_a_valid_board():
     assert [panel.id for panel in result.ordered_panels()][0] == "panel-001"
 
 
+def test_storyboard_planner_repairs_unescaped_quotes():
+    """The model sometimes copies quoted dialogue into a value verbatim."""
+    story = make_story()
+    board = make_storyboard(story)
+    panels = [panel.model_dump(mode="json") for panel in board.panels]
+    quoted = 'The wolf says "Good morning" in a "smooth" voice.'
+    panels[0]["description"] = quoted
+    # Emulate a model that forgot to escape the quotes inside the JSON string.
+    raw = json.dumps({"panels": panels}, ensure_ascii=False).replace('\\"', '"')
+    llm = FakeLLM(
+        script={
+            "storyboard_scenes": _scene_plan(board),
+            "storyboard_panels": raw,
+        }
+    )
+    result = StoryboardPlanner(llm).plan(
+        story, make_direction(story), ComicConfiguration(target_pages=2)
+    )
+    assert result.panels[0].description == quoted
+    assert [stage for stage, _, _ in llm.calls] == [
+        "storyboard_scenes",
+        "storyboard_panels",
+    ]
+
+
+def test_storyboard_planner_splits_a_batch_that_does_not_fit():
+    """A truncated multi-scene answer falls back to one scene per request."""
+    story = make_story()
+    board = make_storyboard(story)
+
+    def responder(stage: str, key: str, user: str):
+        if stage == "storyboard_scenes":
+            return _scene_plan(board)
+        assert stage == "storyboard_panels"
+        payload = user.split("SCENES IN THIS BATCH:\n", 1)[1].split("\n", 1)[0]
+        batch = json.loads(payload)
+        if len(batch) > 1:
+            # Emulate an answer cut off by the provider's output limit.
+            return '{"panels": [{"id": "panel-001"'
+        scene_id = batch[0]["id"]
+        return {
+            "panels": [
+                panel.model_dump(mode="json")
+                for panel in board.panels
+                if panel.scene_id == scene_id
+            ]
+        }
+
+    llm = FakeLLM(responder=responder)
+    result = StoryboardPlanner(llm).plan(
+        story, make_direction(story), ComicConfiguration(target_pages=2)
+    )
+    assert [panel.id for panel in result.ordered_panels()] == [
+        "panel-001",
+        "panel-002",
+        "panel-003",
+        "panel-004",
+        "panel-005",
+        "panel-006",
+    ]
+    stages = [stage for stage, _, _ in llm.calls]
+    assert stages.count("storyboard_panels") == 5  # 3 failed + 2 per scene
+
+
 def test_storyboard_planner_rejects_unknown_characters():
     story = make_story()
     board = make_storyboard(story)

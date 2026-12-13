@@ -9,6 +9,8 @@ deterministically when the batches are merged, so the finished board keeps the
 
 from __future__ import annotations
 
+import json
+
 from ..llm.client import LLMClient
 from ..llm.structured import StructuredOutputError, request_model
 from ..prompts import agents as prompts
@@ -17,6 +19,7 @@ from ..schemas import (
     CreativeDirection,
     Panel,
     PanelBatch,
+    Scene,
     ScenePlan,
     StoryAnalysis,
     Storyboard,
@@ -135,9 +138,8 @@ class StoryboardPlanner:
             f"about {configuration.target_pages * 3}-"
             f"{configuration.target_pages * 6} panels in total"
         )
-        panels: list[Panel] = []
-        for start in range(0, len(scenes), SCENES_PER_REQUEST):
-            chunk = scenes[start : start + SCENES_PER_REQUEST]
+
+        def request_panels(chunk: list[Scene]) -> list[Panel]:
             expected = [scene.id for scene in chunk]
             user = (
                 f"Produce panels for scenes {chunk[0].index}..{chunk[-1].index} "
@@ -154,9 +156,7 @@ class StoryboardPlanner:
                 "at 1 in every scene; the caller renumbers the merged board."
             )
 
-            def check_batch(
-                batch: PanelBatch, expected: list[str] = expected
-            ) -> None:
+            def check_batch(batch: PanelBatch) -> None:
                 per_scene = {scene_id: 0 for scene_id in expected}
                 for panel in batch.panels:
                     if panel.scene_id not in per_scene:
@@ -200,7 +200,30 @@ class StoryboardPlanner:
                 max_tokens=8000,
                 extra_check=check_batch,
             )
-            panels.extend(batch.panels)
+            return batch.panels
+
+        panels: list[Panel] = []
+        for start in range(0, len(scenes), SCENES_PER_REQUEST):
+            chunk = scenes[start : start + SCENES_PER_REQUEST]
+            try:
+                batch_panels = request_panels(chunk)
+            except StructuredOutputError as exc:
+                # Only a JSON parse failure hints at an answer that did not
+                # fit; contract violations would just repeat per scene.
+                if len(chunk) == 1 or not isinstance(
+                    exc.__cause__, json.JSONDecodeError
+                ):
+                    raise
+                # The answer may not fit the provider's output budget (a
+                # reasoning model's tokens count towards the same limit). One
+                # scene per request is a smaller answer; only a single-scene
+                # failure is fatal for the whole comic.
+                batch_panels = [
+                    panel
+                    for scene in chunk
+                    for panel in request_panels([scene])
+                ]
+            panels.extend(batch_panels)
 
         panels.sort(key=lambda panel: (scene_order[panel.scene_id], panel.index))
         per_scene_count: dict[str, int] = {}
