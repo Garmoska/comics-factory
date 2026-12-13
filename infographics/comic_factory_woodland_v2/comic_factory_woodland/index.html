@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comic Factory — Woodland Edition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&display=swap');
+:root{--ink:#49331f;--muted:#80694c;--paper:#fff8e9;--line:#d9c096;--moss:#657b40;--gold:#bd8538;--shadow:0 12px 32px #49351e24}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:'DM Sans',sans-serif;background:#e8d6b3}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.backdrop{min-height:100vh;padding:24px 18px;background:linear-gradient(90deg,#30251618,transparent 24%,transparent 76%,#30251618),url("woodland-workshop.webp") center center/cover fixed no-repeat;display:flex;align-items:center;justify-content:center}
+.app{width:min(1160px,94vw);min-height:min(850px,calc(100vh - 48px));display:grid;grid-template-columns:190px minmax(0,1fr);border:1px solid #c5a475;border-radius:17px;overflow:hidden;box-shadow:0 18px 58px #3f2b1d42;background:#f9efdce8;backdrop-filter:blur(3px)}
+.sidebar{background:linear-gradient(180deg,#62472fdc,#493323eb);color:#fff1d4;padding:21px 14px;display:flex;flex-direction:column}
+.brand{font:800 22px/1 'Playfair Display';display:flex;gap:9px;align-items:center;margin:3px 4px 20px}.brand b{font-size:30px}
+.new{background:linear-gradient(#f7dfb4,#e7c58c);color:#51351d;border:1px solid #e6c58e;border-radius:10px;padding:10px;font-weight:700;box-shadow:0 3px 0 #30211677;margin-bottom:22px;font-size:12px}
+.side-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#dfc99e;font-weight:700;margin:0 8px 7px}
+.project{display:flex;gap:8px;padding:9px 8px;border-radius:9px;font-size:11px;line-height:1.25;color:#f8e9ca;margin:3px 0;cursor:pointer}.project.active{background:#f4dfb8;color:#49321f;box-shadow:inset 3px 0 #d69a3c}.project small{display:block;font-size:9px;opacity:.72;margin-top:3px}.dot{width:7px;height:7px;border-radius:50%;background:#a7b078;flex:none;margin-top:4px}
+.side-foot{margin-top:auto;border-top:1px solid #ffffff35;padding:13px 8px 0;font-size:10px;line-height:2.4;color:#e3d0ad}
+.main{min-width:0;padding:19px clamp(17px,2.4vw,30px) 22px;background:linear-gradient(135deg,#fff8e9d9,#f7e9cfdc);display:flex;flex-direction:column}
+.topline{display:flex;justify-content:space-between;align-items:center;color:#8b7658;font-size:10px;margin-bottom:5px}.backbtn{border:0;background:none;color:inherit;padding:5px 0}.user{display:flex;gap:8px;align-items:center}.avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e5c78e;border:1px solid #cba66a}
+h1{font:700 clamp(25px,2.5vw,34px) 'Playfair Display';margin:0 0 12px;letter-spacing:-.5px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 15px;padding:0 4px}
+.step{display:flex;align-items:center;gap:7px;position:relative;text-align:left;border:0;background:none;color:#907b5c;padding:0;font-size:10px;min-width:0}
+.step:after{content:"";position:absolute;height:1px;background:#d7c39e;left:32px;right:-4px;top:13px}.step:last-child:after{display:none}
+.step .n{width:27px;height:27px;flex:none;border:1px solid #cbb58e;background:#fff9ed;border-radius:50%;display:grid;place-items:center;font-weight:700;z-index:1}
+.step.active{color:#4d682f;font-weight:700}.step.active .n,.step.done .n{background:#6f8548;border-color:#6f8548;color:white}
+.step .step-label{background:#f8efde;padding-right:5px;z-index:1;white-space:nowrap}.step small{display:block;font-size:8px;font-weight:400;opacity:.8;margin-top:1px}
+.panel{width:100%;max-width:850px;margin:0 auto;background:#fff9eddf;border:1px solid #d9c096;border-radius:15px;box-shadow:var(--shadow);overflow:hidden;flex:1;display:flex;flex-direction:column;min-height:0}
+.panel-head{padding:16px 20px 12px;border-bottom:1px solid #ead9b9;display:flex;justify-content:space-between;align-items:center;gap:10px}.panel-head h2{font:700 20px 'Playfair Display';margin:0 0 3px}.panel-head p{font-size:10px;color:#8b765b;margin:0}.status{border:1px solid #d9c79e;background:#f5edda;padding:6px 9px;border-radius:30px;font-size:9px;white-space:nowrap}
+.content{padding:18px 20px 16px;display:flex;flex-direction:column;flex:1}.stage{display:none;animation:fade .2s ease}.stage.active{display:block}@keyframes fade{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:none}}
+.section-title{display:flex;gap:8px;align-items:center;font:700 15px 'Playfair Display';margin:0 0 6px}.sub{font-size:10px;color:#8b765b;margin:0 0 13px 29px}
+.choices{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px 29px}.choice{border:1px solid #ddc9a5;border-radius:9px;background:#fffaf0;padding:8px 11px;display:flex;align-items:center;gap:7px;font-size:10px;color:#59432b}.choice.selected{border:2px solid #81934d;background:#f2f1dc;padding:7px 10px}.radio{width:12px;height:12px;border:1px solid #b69d72;border-radius:50%;display:grid;place-items:center}.selected .radio:after{content:"";width:6px;height:6px;background:#718747;border-radius:50%}
+label{display:block;font-size:10px;font-weight:700;color:#70583b;margin:0 0 5px}
+select,textarea,input[type=text]{border:1px solid #d9c49d;background:#fffaf0;border-radius:8px;padding:10px;color:#4c3926;width:100%;outline:none;font-size:11px}textarea{min-height:125px;resize:vertical;line-height:1.55}select:focus,textarea:focus,input:focus{border-color:#81934d;box-shadow:0 0 0 3px #81934d20}
+.field{max-width:590px;margin:0 0 13px 29px}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:680px;margin-left:29px}.field-row .field{margin:0;max-width:none}
+.upload{border:1px dashed #cbb58e;border-radius:9px;padding:17px;text-align:center;color:#8b765b;font-size:10px;background:#fcf5e6;max-width:590px;margin-left:29px}.upload input{display:none}
+.styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:690px;margin:5px 0 15px 29px}.style-card{border:1px solid #ddc9a5;border-radius:11px;background:#fffaf0;padding:7px;text-align:center;color:#59432b;font-size:11px;line-height:1.35}.style-card.selected{border:2px solid #82934e;padding:6px;background:#f5f2df;box-shadow:0 3px 9px #657b4020}.style-art{height:105px;border-radius:7px;overflow:hidden;margin-bottom:7px}.style-art svg{width:100%;height:100%}
+.audience{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 15px 29px}.audience .choice{padding:9px 12px}
+.review{margin-left:29px;max-width:680px;border:1px solid #e1cfaa;border-radius:11px;background:#f9f0dc;padding:14px 16px}.review-row{display:flex;justify-content:space-between;gap:15px;padding:8px 0;border-bottom:1px solid #e8d9bc;font-size:11px}.review-row:last-child{border-bottom:0}.review-row span:first-child{color:#8a7455}.review-row strong{text-align:right}
+.panel-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:16px;border-top:1px solid #ead9b9}.actions-right{display:flex;gap:8px}.primary{border:0;background:linear-gradient(#899a53,#62773d);color:#fff;border-radius:9px;padding:10px 17px;font-weight:700;font-size:10px;box-shadow:0 3px 0 #43582c}.secondary{border:1px solid #d4bd94;background:#fff8e9;color:#654b2d;border-radius:9px;padding:9px 13px;font-size:10px;font-weight:600}.secondary:disabled{opacity:.35;cursor:default}
+.toast{position:fixed;right:20px;bottom:20px;background:#435b32;color:white;padding:11px 15px;border-radius:10px;box-shadow:0 8px 25px #0003;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:9;font-size:11px}.toast.show{opacity:1;transform:translateY(0)}
+@media(max-height:760px){.app{min-height:calc(100vh - 32px)}.backdrop{padding:16px}.main{padding-top:13px;padding-bottom:15px}.content{padding-top:13px}.panel-head{padding-top:12px;padding-bottom:10px}textarea{min-height:95px}.style-art{height:80px}}
+@media(max-width:760px){.backdrop{padding:0;background-attachment:scroll}.app{width:100%;min-height:100vh;border-radius:0;grid-template-columns:155px 1fr}.sidebar{padding:15px 10px}.brand{font-size:19px}.new{font-size:10px;padding:8px}.main{padding:15px 12px}.panel{min-height:560px}.field-row{grid-template-columns:1fr;margin-left:0}.field{margin-left:0}.styles,.choices,.audience,.review,.upload{margin-left:0}.sub{margin-left:0}}
+@media(max-width:560px){.app{display:block}.sidebar{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:9px 13px}.brand{margin:0}.brand b{font-size:25px}.new{margin:0}.side-label,.project,.side-foot{display:none}.main{padding:13px 10px}.steps{gap:2px}.step{font-size:8px;gap:3px}.step .n{width:22px;height:22px}.step:after{left:24px;top:10px}.step small{display:none}.panel-head{padding:12px}.status{display:none}.content{padding:13px}.styles{gap:6px}.style-art{height:62px}.style-card{font-size:9px;padding:5px}.style-card.selected{padding:4px}.panel-actions{padding-top:12px}}
+</style></head>
+<body>
+<div class="backdrop"><div class="app">
+<aside class="sidebar">
+ <div class="brand"><b>▤</b><span>Comic<br>Factory</span></div>
+ <button class="new" id="newProject">＋ New project</button>
+ <div class="side-label">My projects</div>
+ <div class="project active"><i class="dot"></i><div><b>Little Red Riding Hood</b><small>In progress · Creative</small></div></div>
+ <div class="project"><i class="dot" style="background:#d1a76c"></i><div>The Wind in the Willows<small>Draft</small></div></div>
+ <div class="project"><i class="dot" style="background:#d1a76c"></i><div>Hansel and Gretel<small>Storyboard</small></div></div>
+ <div class="project"><i class="dot" style="background:#a5ad77"></i><div>Snow White<small>Completed</small></div></div>
+ <div class="side-foot">▢ &nbsp; All Projects<br>▤ &nbsp; Archive<br>✿ &nbsp; Woodland Atelier</div>
+</aside>
+<main class="main">
+ <div class="topline"><button class="backbtn">‹ &nbsp; All projects</button><div class="user">Woodland Atelier <span class="avatar">✿</span></div></div>
+ <h1>Little Red Riding Hood</h1>
+ <nav class="steps" aria-label="Project workflow">
+  <button class="step active" data-step="0"><span class="n">1</span><span class="step-label">Story<small>Source</small></span></button>
+  <button class="step" data-step="1"><span class="n">2</span><span class="step-label">Creative<small>Direction</small></span></button>
+  <button class="step" data-step="2"><span class="n">3</span><span class="step-label">Production<small>Settings</small></span></button>
+  <button class="step" data-step="3"><span class="n">4</span><span class="step-label">Review<small>Confirm</small></span></button>
+ </nav>
+ <section class="panel">
+  <header class="panel-head"><div><h2 id="panelTitle">Choose your story</h2><p id="panelSubtitle">Start with a classic tale, upload a script, or write your own.</p></div><span class="status" id="status">● &nbsp; Step 1 of 4</span></header>
+  <div class="content">
+   <div class="stage active" data-stage="0">
+    <div class="section-title"> <span class="dot"></span> Story source</div><p class="sub">Where should Comic Factory begin?</p>
+    <div class="choices"><button class="choice selected" data-source="classic"><i class="radio"></i> Classic story</button><button class="choice" data-source="upload"><i class="radio"></i> Upload a file</button><button class="choice" data-source="write"><i class="radio"></i> My own story</button></div>
+    <div class="field" id="classicSource"><label for="story">Select a classic tale</label><select id="story"><option>Little Red Riding Hood</option><option>The Three Little Pigs</option><option>Hansel and Gretel</option><option>Peter Pan</option><option>The Wind in the Willows</option><option>Snow White</option></select></div>
+    <div class="upload" id="uploadSource" hidden><label for="file">⇧ &nbsp; Choose a story file</label><input id="file" type="file" accept=".txt,.pdf,.doc,.docx"><span id="fileName">PDF, DOCX or TXT · up to 20 MB</span></div>
+    <div class="field" id="writeSource" hidden><label for="ownStory">Your story</label><textarea id="ownStory" placeholder="Once upon a time, in a quiet village..."></textarea></div>
+   </div>
+   <div class="stage" data-stage="1">
+    <div class="section-title"><span class="dot"></span> Creative direction</div><p class="sub">Choose the visual language and mood of your comic.</p>
+    <label style="margin-left:29px">Illustration style</label>
+    <div class="styles">
+     <button class="style-card selected" data-style="storybook"><div class="style-art"><svg viewBox="0 0 150 85"><rect width="150" height="85" fill="#cbd2a7"/><path d="M0 64Q55 39 150 62V85H0" fill="#80945d"/><path d="M6 60L28 17 51 60M112 60L132 21 151 60" fill="#58734a"/><rect x="56" y="36" width="42" height="39" fill="#e3bd7c"/><path d="M49 40L77 13 106 40Z" fill="#9d593c"/><circle cx="34" cy="62" r="10" fill="#c66d4a"/></svg></div>Storybook Classic</button>
+     <button class="style-card" data-style="warm"><div class="style-art"><svg viewBox="0 0 150 85"><rect width="150" height="85" fill="#e6c99c"/><circle cx="75" cy="31" r="20" fill="#e6b487"/><path d="M51 34Q48 4 78 9Q105 15 96 40L84 24 60 43Z" fill="#744832"/><path d="M39 85Q46 51 76 53Q105 54 113 85" fill="#b76d51"/></svg></div>Warm Illustrated</button>
+     <button class="style-card" data-style="watercolor"><div class="style-art"><svg viewBox="0 0 150 85"><rect width="150" height="85" fill="#aebd9d"/><rect x="9" y="8" width="132" height="69" rx="5" fill="#f0dfbd"/><path d="M13 64L40 23 67 64M83 64L112 20 138 64" fill="#71885d"/><circle cx="74" cy="36" r="14" fill="#d9a77d"/></svg></div>Picture book Watercolor</button>
+    </div>
+    <div class="field"><label for="brief">Creative brief</label><textarea id="brief">A warm, storybook-style comic for ages 6–10. Keep the classic plot, with clear, expressive scenes and a gentle, adventurous tone.</textarea></div>
+    <label style="margin-left:29px">Target audience</label>
+    <div class="audience"><button class="choice selected" data-audience="6–9">Children (6–9)</button><button class="choice" data-audience="10–13">Children (10–13)</button><button class="choice" data-audience="all">All ages</button></div>
+   </div>
+   <div class="stage" data-stage="2">
+    <div class="section-title"><span class="dot"></span> Production settings</div><p class="sub">Define the format and dimensions of your comic.</p>
+    <div class="field-row">
+     <div class="field"><label for="format">Output format</label><select id="format"><option>Comic (page sequence)</option><option>Webtoon (vertical scroll)</option><option>Illustrated storybook</option></select></div>
+     <div class="field"><label for="pages">Number of pages</label><select id="pages"><option>8</option><option selected>12</option><option>16</option><option>20</option><option>24</option></select></div>
+     <div class="field"><label for="language">Language</label><select id="language"><option>English</option><option>Русский</option><option>Deutsch</option><option>Français</option><option>Español</option></select></div>
+     <div class="field"><label for="direction">Reading direction</label><select id="direction"><option>Left to right</option><option>Right to left</option></select></div>
+    </div>
+   </div>
+   <div class="stage" data-stage="3">
+    <div class="section-title"><span class="dot"></span> Review your project</div><p class="sub">Everything is ready. Check the settings before creating your comic.</p>
+    <div class="review">
+     <div class="review-row"><span>Story</span><strong id="sumStory">Little Red Riding Hood</strong></div>
+     <div class="review-row"><span>Source type</span><strong id="sumSource">Classic story</strong></div>
+     <div class="review-row"><span>Illustration style</span><strong id="sumStyle">Storybook Classic</strong></div>
+     <div class="review-row"><span>Audience</span><strong id="sumAudience">Children (6–9)</strong></div>
+     <div class="review-row"><span>Format</span><strong id="sumFormat">Comic (page sequence)</strong></div>
+     <div class="review-row"><span>Length</span><strong id="sumPages">12 pages</strong></div>
+     <div class="review-row"><span>Language</span><strong id="sumLanguage">English</strong></div>
+     <div class="review-row"><span>Reading direction</span><strong id="sumDirection">Left to right</strong></div>
+    </div>
+   </div>
+   <div class="panel-actions"><button class="secondary" id="prev" disabled>← Back</button><div class="actions-right"><button class="secondary" id="reset">Reset</button><button class="primary" id="next">Continue →</button></div></div>
+  </div>
+ </section>
+</main></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);let current=0,source='classic',style='Storybook Classic',audience='Children (6–9)',timer;
+const titles=[['Choose your story','Start with a classic tale, upload a script, or write your own.'],['Shape the creative direction','Choose the visual language and mood of your comic.'],['Set up production','Define the format and dimensions of your comic.'],['Your project is ready','Review your choices before creating the comic.']];
+function toast(m){let t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2100)}
+function setStage(n){current=Math.max(0,Math.min(3,n));document.querySelectorAll('.stage').forEach((x,i)=>x.classList.toggle('active',i===current));document.querySelectorAll('[data-step]').forEach((x,i)=>{x.classList.toggle('active',i===current);x.classList.toggle('done',i<current)});$('#panelTitle').textContent=titles[current][0];$('#panelSubtitle').textContent=titles[current][1];$('#status').textContent='●  Step '+(current+1)+' of 4';$('#prev').disabled=current===0;$('#next').textContent=current===3?'✦ Create project':'Continue →';if(current===3)updateSummary();document.querySelector('.panel').scrollIntoView({block:'nearest',behavior:'smooth'})}
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>setStage(+b.dataset.step));
+$('#prev').onclick=()=>setStage(current-1);
+$('#next').onclick=()=>{if(current<3)setStage(current+1);else toast('Prototype only — project settings are ready for backend integration.')};
+document.querySelectorAll('[data-source]').forEach(b=>b.onclick=()=>{source=b.dataset.source;document.querySelectorAll('[data-source]').forEach(x=>x.classList.toggle('selected',x===b));$('#classicSource').hidden=source!=='classic';$('#uploadSource').hidden=source!=='upload';$('#writeSource').hidden=source!=='write'});
+document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{style=b.textContent.trim();document.querySelectorAll('[data-style]').forEach(x=>x.classList.toggle('selected',x===b))});
+document.querySelectorAll('[data-audience]').forEach(b=>b.onclick=()=>{audience=b.dataset.audience==='6–9'?'Children (6–9)':b.dataset.audience==='10–13'?'Children (10–13)':'All ages';document.querySelectorAll('[data-audience]').forEach(x=>x.classList.toggle('selected',x===b))});
+$('#file').onchange=e=>$('#fileName').textContent=e.target.files[0]?.name||'PDF, DOCX or TXT · up to 20 MB';
+function updateSummary(){let story=source==='classic'?$('#story').value:source==='upload'?($('#file').files[0]?.name||'Uploaded story'):($('#ownStory').value.trim().slice(0,60)||'Custom story');$('#sumStory').textContent=story;$('#sumSource').textContent=source==='classic'?'Classic story':source==='upload'?'Uploaded file':'Original story';$('#sumStyle').textContent=style;$('#sumAudience').textContent=audience;$('#sumFormat').textContent=$('#format').value;$('#sumPages').textContent=$('#pages').value+' pages';$('#sumLanguage').textContent=$('#language').value;$('#sumDirection').textContent=$('#direction').value}
+$('#reset').onclick=()=>{source='classic';style='Storybook Classic';audience='Children (6–9)';document.querySelectorAll('[data-source]').forEach((x,i)=>x.classList.toggle('selected',i===0));$('#classicSource').hidden=false;$('#uploadSource').hidden=true;$('#writeSource').hidden=true;document.querySelectorAll('[data-style]').forEach((x,i)=>x.classList.toggle('selected',i===0));document.querySelectorAll('[data-audience]').forEach((x,i)=>x.classList.toggle('selected',i===0));$('#story').selectedIndex=0;$('#brief').value='A warm, storybook-style comic for ages 6–10. Keep the classic plot, with clear, expressive scenes and a gentle, adventurous tone.';$('#format').selectedIndex=0;$('#pages').value='12';$('#language').selectedIndex=0;$('#direction').selectedIndex=0;setStage(0);toast('Project settings reset')};
+$('#newProject').onclick=()=>toast('New project — prototype interaction');
+document.querySelectorAll('.project').forEach(p=>p.onclick=()=>{document.querySelectorAll('.project').forEach(x=>x.classList.toggle('active',x===p));toast('Project selected: '+p.querySelector('div').innerText.split('\n')[0])});
+</script></body></html>
